@@ -4,7 +4,7 @@
 
 1. Select **Customize**. Choose a cake shop, retail shop or appointment business.
 2. Set the business name, optional Instagram username, items, USD prices, first reply and pickup or booking information. An empty username produces a sample handle from the name. A new template replaces the current draft with sample values.
-3. Choose **Apply & restart chat**. The mobile preview opens with a sample customer question and a reply from the business. Tap **Start over** to type the first DM yourself or choose one of four suggested questions.
+3. Choose **Apply & restart chat**. Each chat starts empty. Type the first DM yourself or tap one of four suggested questions. **Start over** clears the conversation.
 4. Use **Copy demo link** to share the client view. Save the editor address in your bookmarks if you want to revise this configuration later. Each share link captures its own settings. Share a new link after any changes.
 
 Try the sample [cake shop](https://svdpixel.github.io/chat-demo/#cakes), [retail shop](https://svdpixel.github.io/chat-demo/#shop) or [studio](https://svdpixel.github.io/chat-demo/#booking).

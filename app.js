@@ -144,7 +144,7 @@ function send(text, item) {
   pending = { finish, timer: setTimeout(finish, motion.matches ? 0 : 490) };
 }
 
-function start(showExample = false) {
+function start() {
   if (pending) clearTimeout(pending.timer);
   pending = null;
   input.value = "";
@@ -154,19 +154,12 @@ function start(showExample = false) {
   log.replaceChildren();
   quick.replaceChildren();
   starters.replaceChildren();
-  starters.hidden = showExample;
-  if (showExample) {
-    // Seed a sample customer question. Business accounts reply to an incoming DM.
-    outgoing(config.starters[0]);
-    renderReply(chat.startMsg());
-    stream.scrollTop = Math.min(stream.scrollHeight - stream.clientHeight, log.offsetTop);
-  } else {
-    starters.append(el("p", "", "Tap to send a suggested question"));
-    for (const question of config.starters.slice(0, 4)) {
-      starters.append(button(question, () => send(question)));
-    }
-    stream.scrollTop = stream.scrollHeight;
+  starters.hidden = false;
+  starters.append(el("p", "", "Tap to send a suggested question"));
+  for (const question of config.starters.slice(0, 4)) {
+    starters.append(button(question, () => send(question)));
   }
+  stream.scrollTop = stream.scrollHeight;
 }
 function apply(c) {
   config = c;
@@ -198,7 +191,7 @@ function apply(c) {
   $(".note").textContent =
     kind === "booking" ? "Sample prices · No real bookings" : "Sample prices · No real orders";
   document.title = name + " · Instagram DM demo by SVD Pixel";
-  start(true);
+  start();
 }
 function init() {
   const editing = location.hash.startsWith("#edit/");
