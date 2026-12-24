@@ -194,6 +194,8 @@ export function createChat(c) {
     );
     const item = matchItem(text, c.items),
       date = dateMatch(text);
+    if (/^(?:hi+|hey+|hello+|good (?:morning|afternoon|evening))(?: there)?$/i.test(t) || /^👋[🏻-🏿]?$/u.test(text))
+      return say("Hi! How can I help you?", []);
     if (/^((start|try) (over|again)|reset|restart|new order|clear)$/.test(t)) {
       s = {};
       return startMsg();
@@ -420,7 +422,7 @@ export function createChat(c) {
         );
       return proceed();
     }
-    if (/^(hello|hi|hey|hi there|hello there|good morning|help)$/.test(t)) return startMsg();
+    if (t === "help") return say("What can I help you with?", []);
     if (s.step === "date")
       return say("Try a date like January 16 or next Friday, or leave it for the team to arrange.", [
         "Next Friday",
