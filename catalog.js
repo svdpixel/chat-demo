@@ -10,10 +10,13 @@ export const presets = {
     ],
     policy:
       "Pickup is available daily from 10 am to 6 pm with two days’ notice. Delivery isn't included in this demo.",
-    welcome:
-      "Hi! What are we celebrating? I can help you pick a cake, check prices or plan a custom order. Here are our 6-inch cakes.",
-    lead: "Play the customer. Pick a cake, ask about sizes or put together a birthday order.",
-    starters: ["I need a cake for 8 people", "What can I get for $50?", "How soon can I pick it up?"],
+    welcome: "Hi! Here are our 6-inch cakes. Each one serves up to 8 people.",
+    starters: [
+      "Hi! Can I see your cake menu?",
+      "I need a cake for 8 people",
+      "What sizes do you offer?",
+      "How soon can I pick it up?",
+    ],
   },
   shop: {
     title: "Retail shop",
@@ -26,10 +29,13 @@ export const presets = {
     ],
     policy:
       "Pickup is available Monday to Saturday from 10 am to 6 pm. Local delivery takes 2–3 days. The shop confirms any delivery fees.",
-    welcome:
-      "Hi! Shopping for yourself or looking for a gift? I can help you find something in your budget and put together an order.",
-    lead: "Play the customer. Ask about an item, compare prices or build an order for pickup.",
-    starters: ["Can you help me pick a gift?", "What can I get for $35?", "Do you offer delivery?"],
+    welcome: "Hi! Here’s what we have in the shop today.",
+    starters: [
+      "Hi! What do you have in stock?",
+      "Can you help me pick a gift?",
+      "What’s your price range?",
+      "Do you offer delivery?",
+    ],
   },
   booking: {
     title: "Appointment or service",
@@ -42,10 +48,13 @@ export const presets = {
     ],
     policy:
       "Sample hours are Tuesday to Saturday, 10 am to 6 pm. The studio confirms appointment times before a booking is final.",
-    welcome:
-      "Hi! I can help you choose a service, check prices or request an appointment. What would you like to try?",
-    lead: "Play the customer. Explore services, ask about prices or request an appointment.",
-    starters: ["I’d like to book an appointment", "What can I get for $45?", "When are you open?"],
+    welcome: "Hi! Here are our services and prices.",
+    starters: [
+      "Hi! What services do you offer?",
+      "I’d like to book an appointment",
+      "What’s your price range?",
+      "When are you open?",
+    ],
   },
 };
 
@@ -77,6 +86,11 @@ export function readConfig(hash) {
   const base = presets[kind],
     q = new URLSearchParams(query);
   const config = { kind, ...base };
+  if (q.has("username")) {
+    const username = q.get("username");
+    if (!/^[a-zA-Z0-9._]{1,30}$/.test(username)) return null;
+    config.username = username;
+  }
   for (const [k, max] of [
     ["name", 45],
     ["welcome", 200],
@@ -101,7 +115,7 @@ export function readConfig(hash) {
 export function linkFor(baseUrl, config) {
   const base = presets[config.kind];
   const params = new URLSearchParams();
-  for (const key of ["name", "items", "policy", "welcome"]) {
+  for (const key of ["name", "username", "items", "policy", "welcome"]) {
     if (JSON.stringify(config[key]) !== JSON.stringify(base[key])) {
       params.set(key, key === "items" ? JSON.stringify(config.items) : config[key]);
     }

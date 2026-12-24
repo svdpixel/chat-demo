@@ -1,17 +1,21 @@
-# SVD Pixel chat demo
+# SVD Pixel Instagram DM demo
 
 [Open the demo builder](https://svdpixel.github.io/chat-demo/)
 
 1. Select **Customize**. Choose a cake shop, retail shop or appointment business.
-2. Set the name, items, prices in USD, greeting and pickup or booking information. A new template replaces the current draft with sample values.
-3. Choose **Apply & restart chat**. Test the conversation using the chat box or the suggested replies.
+2. Set the business name, optional Instagram username, items, USD prices, first reply and pickup or booking information. An empty username produces a sample handle from the name. A new template replaces the current draft with sample values.
+3. Choose **Apply & restart chat**. The mobile preview opens with a sample customer question and a reply from the business. Tap **Start over** to type the first DM yourself or choose one of four suggested questions.
 4. Use **Copy demo link** to share the client view. Save the editor address in your bookmarks if you want to revise this configuration later. Each share link captures its own settings. Share a new link after any changes.
 
 Try the sample [cake shop](https://svdpixel.github.io/chat-demo/#cakes), [retail shop](https://svdpixel.github.io/chat-demo/#shop) or [studio](https://svdpixel.github.io/chat-demo/#booking).
 
 ## How it works
 
-This is an English-language, rule-based simulation. It uses sample prices and availability, accepts single-item requests, and previews a handoff. It has no live model, shop integration, payment system, calendar or messaging service. Free text covers common product, price, scheduling and order questions. Use the buttons to guide the rest of the conversation.
+This English-language demo simulates the Instagram mobile experience on any screen. The header and profile use a sample avatar. **View profile** opens a local preview. There is no login, connection to Instagram, live AI, payment, calendar reservation or real handoff.
+
+The customer starts the conversation, as in [Meta's Send API](https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api?entity=request-23987686-23eacf45-3728-4e41-bcc7-6d164959327c). The initial [suggested questions](https://www.facebook.com/help/instagram/561062241952036) disappear after the first message. The bot uses rules for common questions, orders and appointment requests. Menus and summaries appear as ordinary text messages.
+
+Swipe the row above the composer to see more [quick replies](https://developers.cm.com/messaging/docs/instagram-messaging). A tap posts the selected title as a customer message and removes the other choices. Each set has at most 13 plain-text options with up to 20 characters per title. The full product name stays in the menu even when the quick reply is shorter. On a computer, use the mouse wheel over the options or Tab to move between them. This is a preview of mobile controls even on desktop.
 
 The site is public. Demo settings are in the URL fragment. Anyone with the link can read or modify the sample settings for their copy. Use public information only. Conversation text stays in page memory and clears on reload or restart. No API key or build step is required.
 

@@ -4,16 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
     <meta name="robots" content="noindex,nofollow" />
-    <meta name="theme-color" content="#f7f8fd" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="Try a sample customer conversation with a virtual shop assistant. A demo by SVD Pixel."
+      content="Try a simulated Instagram DM conversation with a shop. Demo by SVD Pixel."
     />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"
     />
-    <title>Chat demo · SVD Pixel</title>
+    <title>Instagram DM demo · SVD Pixel</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -21,32 +21,22 @@
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <symbol id="restart" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7" /></symbol>
-      <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></symbol>
-      <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
-      <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></symbol>
-      <symbol id="menu" viewBox="0 0 24 24">
-        <rect x="3" y="3" width="7" height="7" rx="1.6" />
-        <rect x="14" y="3" width="7" height="7" rx="1.6" />
-        <rect x="3" y="14" width="7" height="7" rx="1.6" />
-        <rect x="14" y="14" width="7" height="7" rx="1.6" />
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 11v6" />
+        <circle cx="12" cy="7" r=".6" fill="currentColor" />
       </symbol>
-      <symbol id="bag" viewBox="0 0 24 24">
-        <path d="M4 7h16l1 12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2L4 7Z" />
-        <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+      <symbol id="smile" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M7.8 14.5a5 5 0 0 0 8.4 0M8.5 9v1m7-1v1" />
       </symbol>
-      <symbol id="clock" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 6v6l4 2" />
+      <symbol id="plane" viewBox="0 0 24 24"><path d="m2.5 3.5 19 1-9 17-2-9-8-9zM10.5 12.5l11-8" /></symbol>
+      <symbol id="instagram" viewBox="0 0 24 24">
+        <rect x="2" y="2" width="20" height="20" rx="6" stroke-width="2.1" />
+        <circle cx="12" cy="12" r="4.6" stroke-width="2.1" />
+        <circle cx="18" cy="6" r="1.35" fill="currentColor" stroke="none" />
       </symbol>
-      <symbol id="tag" viewBox="0 0 24 24">
-        <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9Z" />
-        <circle cx="8.2" cy="8.2" r="1" />
-      </symbol>
-      <symbol id="spark" viewBox="0 0 24 24">
-        <path
-          d="M10 3c1.4 6.1 2.4 7.1 8 9-5.6 1.8-6.6 2.9-8 9-1.4-6.1-2.4-7.2-8-9 5.6-1.9 6.6-2.9 8-9ZM19 2v6m-3-3h6"
-        />
-      </symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
       <symbol id="copy" viewBox="0 0 24 24">
         <rect x="8" y="8" width="13" height="13" rx="3" />
         <path d="M4 15a2 2 0 0 1-1-2V6a3 3 0 0 1 3-3h7a2 2 0 0 1 2 1" />
@@ -63,59 +53,107 @@
       <div class="brand">
         <span class="pixels" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SVD Pixel
       </div>
-      <nav id="tools" hidden aria-label="Demo settings">
-        <button id="customize" class="btn">
+      <h1>
+        <svg aria-hidden="true"><use href="#instagram" /></svg>Instagram DM demo
+      </h1>
+      <nav id="tools" aria-label="Demo controls">
+        <button id="reset" class="btn" title="Start over" aria-label="Start over">
+          <svg><use href="#restart" /></svg><span class="wide">Start over</span>
+        </button>
+        <button id="customize" class="btn" hidden>
           <svg><use href="#tune" /></svg>Customize
         </button>
-        <button id="share" class="btn primary">
+        <button id="share" class="btn primary" hidden>
           <svg><use href="#copy" /></svg><span>Copy<span class="wide"> demo</span> link</span>
         </button>
       </nav>
-      <span id="badge" class="demoMark" hidden
-        ><svg><use href="#spark" /></svg>Interactive demo</span
-      >
     </header>
     <main>
-      <section class="intro" aria-label="Try a conversation">
-        <div class="kicker"><span></span> CUSTOMER CHAT DEMO</div>
-        <h1>Chat with<br /><em id="headline"></em></h1>
-        <p id="lead"></p>
-        <h2>Try asking</h2>
-        <div id="starters"></div>
-      </section>
-      <section class="panel" aria-label="Customer chat">
+      <section class="panel" aria-label="Simulated Instagram direct messages">
         <header class="business">
-          <span class="avatar" aria-hidden="true"></span>
-          <div class="heading"><strong id="name"></strong><span>Virtual assistant</span></div>
-          <button type="button" id="reset" class="iconBtn" aria-label="Start over" title="Start over">
-            <svg><use href="#restart" /></svg>
+          <button type="button" class="profileLink" aria-haspopup="dialog">
+            <span class="avatar" aria-hidden="true"></span>
+            <span class="heading">
+              <strong
+                ><span id="name"></span><svg><use href="#next" /></svg
+              ></strong>
+              <span id="handle"></span>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="iconBtn profileLink"
+            aria-label="Chat details"
+            aria-haspopup="dialog"
+            title="Chat details"
+          >
+            <svg><use href="#info" /></svg>
           </button>
         </header>
-        <div
-          id="stream"
-          role="log"
-          aria-label="Conversation"
-          aria-live="polite"
-          aria-relevant="additions"
-          tabindex="0"
-        ></div>
-        <div id="quick" aria-label="Suggested replies"></div>
-        <form id="composer" autocomplete="off">
-          <input
-            type="text"
-            placeholder="Type a message…"
-            aria-label="Message"
-            maxlength="360"
-            enterkeyhint="send"
-            required
-          />
-          <button type="submit" aria-label="Send message" class="send">
-            <svg><use href="#send" /></svg>
-          </button>
-        </form>
-        <p class="note">Sample products and prices · No real orders</p>
+        <div id="stream" tabindex="0" aria-label="DM thread">
+          <section id="profile" aria-label="Business profile">
+            <span class="avatar" aria-hidden="true"></span>
+            <h2 id="profileName"></h2>
+            <p id="profileMeta"></p>
+            <button type="button" class="profileLink viewProfile" aria-haspopup="dialog">View profile</button>
+          </section>
+          <div
+            id="messages"
+            role="log"
+            aria-label="Conversation"
+            aria-live="polite"
+            aria-relevant="additions"
+          ></div>
+          <div id="starters" hidden></div>
+        </div>
+        <div id="quick" role="group" aria-label="Quick replies"></div>
+        <div class="write">
+          <div id="emojiList" role="group" aria-label="Choose an emoji" hidden></div>
+          <form id="composer" autocomplete="off">
+            <button
+              type="button"
+              class="iconBtn"
+              id="emoji"
+              aria-label="Emoji"
+              aria-controls="emojiList"
+              aria-expanded="false"
+            >
+              <svg><use href="#smile" /></svg>
+            </button>
+            <input
+              type="text"
+              placeholder="Message…"
+              aria-label="Message"
+              maxlength="360"
+              enterkeyhint="send"
+              required
+            />
+            <button type="submit" aria-label="Send message" class="send" disabled>
+              <svg><use href="#plane" /></svg>
+            </button>
+          </form>
+        </div>
       </section>
+      <p class="note"></p>
     </main>
+    <dialog id="details" aria-labelledby="detailsName">
+      <div class="dialogTitle">
+        <h2>Chat details</h2>
+        <button type="button" class="iconBtn dismiss" aria-label="Close">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="fields">
+        <span class="avatar" aria-hidden="true"></span>
+        <h2 id="detailsName"></h2>
+        <p id="detailsType"></p>
+        <p id="detailsPolicy"></p>
+        <p class="help">
+          This is a simulated conversation by SVD Pixel. Messages stay in this tab. Nothing is sent to
+          Instagram or the business.
+        </p>
+      </div>
+    </dialog>
     <dialog id="editor" aria-labelledby="editTitle">
       <form id="setup">
         <div class="dialogTitle">
@@ -127,6 +165,18 @@
         <div class="fields">
           <label>Business type<select id="preset"></select></label>
           <label>Business name<input id="shop" maxlength="45" required /></label>
+          <label
+            >Instagram username <span class="optional">(optional)</span
+            ><input
+              id="username"
+              maxlength="31"
+              pattern="@?[a-zA-Z0-9._]{1,30}"
+              title="Use letters, numbers, periods or underscores"
+              placeholder="e.g. sugarandcrumb"
+              autocapitalize="none"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
           <div class="listHead"><strong id="itemsLabel">Sample products</strong><span>Price (USD)</span></div>
           <div id="inventory"></div>
           <button class="add" id="add" type="button">
@@ -140,7 +190,14 @@
               required
             ></textarea>
           </label>
-          <label>Welcome message<textarea rows="3" maxlength="200" id="welcome" required></textarea></label>
+          <label
+            >First reply before the price list<textarea
+              rows="3"
+              maxlength="200"
+              id="welcome"
+              required
+            ></textarea>
+          </label>
           <p class="help">
             Switching business types loads new samples. The demo link includes these settings, so only use
             public information. Chat messages stay in this tab.

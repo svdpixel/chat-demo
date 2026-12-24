@@ -1,10 +1,13 @@
 import { presets } from "./catalog.js";
 export const money = (amount) => {
   const value = Number(amount.toFixed(2));
-  return "$" + value.toLocaleString("en-US", {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
+  return (
+    "$" +
+    value.toLocaleString("en-US", {
+      minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+      maximumFractionDigits: 2,
+    })
+  );
 };
 const norm = (s) =>
   s
@@ -72,7 +75,7 @@ export function createChat(c) {
   const noun = booking ? "service" : cake ? "cake" : "item";
   const request = booking ? "appointment" : "order";
   let s = {};
-  const say = (text, buttons = home, items, card) => ({ text, buttons, items, card });
+  const say = (text, buttons = home, items) => ({ text, buttons, items });
   const list = (text, items = c.items) =>
     say(
       text,
@@ -80,12 +83,7 @@ export function createChat(c) {
       s.size ? items.map(([name, base]) => [name, base + s.size[2]]) : items,
     );
   const price = () => s.item[1] * (s.qty || 1) + (cake && s.size ? s.size[2] : 0);
-  const startMsg = () =>
-    say(
-      c.welcome,
-      [cake ? "Cake sizes" : booking ? "Opening hours" : "Delivery info", start, "Talk to team"],
-      c.items,
-    );
+  const startMsg = () => list(c.welcome);
   const cost = () =>
     s.item[0] + " is " + money(price()) + (cake && s.size ? " for " + s.size[0] + " inches" : "") + ".";
   const sizeText = () =>
@@ -100,31 +98,21 @@ export function createChat(c) {
       )
       .join("\n");
   const picks = () => [menu, booking ? "Opening hours" : "Pickup info", "Talk to team"];
-  function review(final = false) {
-    const rows = [[noun[0].toUpperCase() + noun.slice(1), s.item[0]]];
-    if (cake) rows.push(["Size", s.size[0] + "″ · serves up to " + s.size[1]]);
-    if (s.qty) rows.push(["Quantity", s.qty]);
-    if (!booking) rows.push(["Method", s.method]);
-    rows.push([
-      booking ? "Requested" : s.method === "Delivery" ? "Preferred date" : "Pickup",
-      s.date + (s.time ? " at " + s.time : ""),
-    ]);
-    if (s.note) rows.push([cake ? "Design" : "Notes", s.note]);
-    s.step = final ? "done" : "review";
-    const card = { rows, total: money(price()), title: final ? "Sample handoff" : "Review your " + request };
-    if (final)
-      return say(
-        "That’s the handoff! The team would see these details and confirm availability and the final price. Nothing was sent or reserved.",
-        ["Try again", "See menu"],
-        null,
-        card,
-      );
+  function handoff() {
+    s.step = "done";
     return say(
-      "How does this look? You can change a detail or preview what the team would receive.",
-      ["Preview handoff", "Edit details", "Cancel"],
-      null,
-      card,
+      "Thanks! In a live chat, the team would confirm availability and the final price here. Nothing was sent or reserved.",
+      [],
     );
+  }
+  function review() {
+    s.step = "review";
+    const lines = ["Here’s your " + request + " so far:", "", (s.qty ? s.qty + " × " : "") + s.item[0]];
+    if (cake) lines.push(s.size[0] + "″ · serves up to " + s.size[1]);
+    lines.push((booking ? "Requested time" : s.method) + ": " + s.date + (s.time ? " at " + s.time : ""));
+    if (s.note) lines.push((cake ? "Design" : "Notes") + ": " + s.note);
+    lines.push("Estimated total: " + money(price()), "", "Does that look right?");
+    return say(lines.join("\n"), ["Looks good", "Edit details", "Cancel"]);
   }
   function proceed(prefix = "") {
     const prompt = (t, buttons) => say(prefix + t, buttons);
@@ -191,6 +179,7 @@ export function createChat(c) {
   }
   function answer(raw, selection = false) {
     const text = raw.trim();
+    if (!s.step && text === c.starters[0]) return startMsg();
     if (selection) {
       const selected = c.items.find(([name]) => name === text);
       if (selected) {
@@ -218,19 +207,20 @@ export function createChat(c) {
         t,
       )
     ) {
-      if (s.step === "review") return review(true);
+      if (s.step === "review") return handoff();
+      s.step = "done";
       return say(
-        "This is where the team could take over the conversation. This demo stays in your browser, so nobody has been contacted.",
-        ["Try again", menu],
+        "In a live chat, a team member would take over here. This is a demo, so nobody has been contacted.",
+        [],
       );
     }
     if (s.step === "done") s = {};
     if (
-      /^(preview handoff|submit|finish|confirm( order)?|yes|looks good|place order|send it)$/.test(t) &&
+      /^(submit|finish|confirm( order)?|yes|looks good|place order|send it)$/.test(t) &&
       s.step === "review"
     )
-      return review(true);
-    if (t === "edit details" || /^change (my )?order$/.test(t)) {
+      return handoff();
+    if (s.step === "review" && (t === "edit details" || /^change (my )?order$/.test(t))) {
       return say("Which detail would you like to change?", [
         "Change " + noun,
         cake ? "Change size" : booking ? "Change time" : "Change quantity",
@@ -239,7 +229,7 @@ export function createChat(c) {
         ...(!cake && !booking ? ["Change method"] : []),
       ]);
     }
-    if (s.item && /^change (cake|item|service|size|time|quantity|date|notes|method)$/.test(t)) {
+    if (s.step === "review" && /^change (cake|item|service|size|time|quantity|date|notes|method)$/.test(t)) {
       const key = {
         cake: "item",
         item: "item",
@@ -277,11 +267,7 @@ export function createChat(c) {
       !text.includes("$") &&
       !/\b(under|budget|below)\b/.test(t)
     ) {
-      return list(
-        cake
-          ? "Here are our sample " + (s.size?.[0] || 6) + "-inch cakes. Tap one to choose it."
-          : "Here’s our sample list. Tap a name to choose it.",
-      );
+      return list(cake ? "Here are our " + (s.size?.[0] || 6) + "-inch cakes." : "Here’s what we offer.");
     }
     const budget = text.match(
       /(?:under|below|less than|(?:up to|for|around)\s*\$|budget(?: of| is)?|spend|max(?:imum)?)\s*\$?\s*(\d+(?:\.\d{1,2})?)/i,
@@ -389,7 +375,7 @@ export function createChat(c) {
           ? "Our 6-inch cakes start at " +
               money(Math.min(...c.items.map((i) => i[1]))) +
               ". Pick one to see more sizes."
-          : "These are sample prices. Tap any " + noun + " for details.",
+          : "Here are the prices. Which " + noun + " are you interested in?",
       );
     }
     if (/\b(price|prices|cost|costs|how much|pricing|total|charge)\b/.test(t) && s.item) {
@@ -413,7 +399,7 @@ export function createChat(c) {
           money(first[1] + (s.size?.[2] || 0)) +
           (cake ? " for " + (s.size?.[0] || 6) + " inches" : "") +
           ". Would you like to try that?",
-        [first[0], menu],
+        ["Yes please", menu],
       );
     }
     if (s.suggested && /^(yes|sure|ok|yes please)$/.test(t)) {
@@ -442,13 +428,13 @@ export function createChat(c) {
       ]);
     if (s.step === "time") return say("Try a preferred time such as 1 pm.", timeChoices);
     if (s.step === "review")
-      return say("You can still edit your sample request before the handoff.", [
-        "Preview handoff",
+      return say("Is everything right, or would you like to change something?", [
+        "Looks good",
         "Edit details",
         "Cancel",
       ]);
     return say(
-      "I can show sample prices, help you choose or preview a handoff to the team. What would you like to try?",
+      "I can help you choose, check prices or ask the team to take over. How can I help?",
       s.step ? ["Continue", menu, "Talk to team"] : home,
     );
   }
