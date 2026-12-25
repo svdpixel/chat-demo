@@ -47,7 +47,7 @@ test("cake sizes, base prices, scaled menus, filters and order totals agree", ()
   assert.equal(chat.answer("I need a cake for 11 people").items[0][1], 64);
   assert.match(chat.answer("What do you have under $60?").text, /\$64/);
   assert.match(chat.answer("How much is the strawberry cake?").text, /\$64/);
-  const review = run(chat, "Continue", "January 16", "Happy Birthday Mia!");
+  const review = run(chat, "Continue", "Pickup", "January 16", "Happy Birthday Mia!");
   assert.match(review.text, /Estimated total: \$64/);
   assert.match(review.text, /Design: Happy Birthday Mia!/);
   assert.match(run(chat, "Edit details", "Change size", "Up to 8").text, /Estimated total: \$48/);
@@ -58,13 +58,25 @@ test("cake sizes, base prices, scaled menus, filters and order totals agree", ()
 });
 test("typed cake inquiry handles several details and separate size choices", () => {
   const chat = newChat("cakes");
-  assert.match(chat.answer("I need a chocolate cake for ten people next Friday").text, /design/);
+  assert.match(chat.answer("I need a chocolate cake for ten people next Friday").text, /pickup or delivery/);
+  assert.match(chat.answer("Pickup").text, /design/);
   assert.match(chat.answer("Red piping").text, /Estimated total: \$68/);
   assert.match(
-    run(chat, "Try again", "Mango Cream", "13–20 people", "Next Saturday", "No writing").text,
+    run(chat, "Try again", "Mango Cream", "13–20 people", "Pickup", "Next Saturday", "No writing").text,
     /Estimated total: \$82/,
   );
   assert.match(chat.answer("I want a cake for 33 people").text, /1–20/);
+});
+test("cake delivery takes about two days and fees are left open", () => {
+  const chat = newChat("cakes");
+  assert.match(chat.answer("Do you deliver?").text, /about two days/);
+  assert.deepEqual(run(chat, "Mango Cream", "Up to 8").buttons, ["Pickup", "Delivery"]);
+  assert.match(chat.answer("Delivery").text, /date.*delivery/);
+  assert.match(chat.answer("Tomorrow").text, /about two days/);
+  const summary = run(chat, "Next Friday", "No writing");
+  assert.match(summary.text, /Delivery: Next Friday/);
+  assert.match(summary.text, /delivery fee/);
+  assert.match(run(chat, "Edit details", "Change method", "Pickup").text, /Pickup: Next Friday/);
 });
 test("pickup notice, allergy fallback and staff handoff", () => {
   const chat = newChat("cakes");

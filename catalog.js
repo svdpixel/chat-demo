@@ -9,13 +9,13 @@ export const presets = {
       ["Mango Cream", 50],
     ],
     policy:
-      "Pickup is available daily from 10 am to 6 pm with two days’ notice. Delivery isn't included in this demo.",
+      "Delivery takes about two days from ordering. The team confirms timing and any delivery fee. Pickup is available daily from 10 am to 6 pm with two days’ notice.",
     welcome: "Hi! Here are our 6-inch cakes. Each one serves up to 8 people.",
     starters: [
       "Hi! Can I see your cake menu?",
       "I need a cake for 8 people",
       "What sizes do you offer?",
-      "How soon can I pick it up?",
+      "How long does delivery take?",
     ],
   },
   shop: {

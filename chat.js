@@ -74,6 +74,7 @@ export function createChat(c) {
   const home = [menu, start, booking ? "Opening hours" : cake ? "Cake sizes" : "Delivery info"];
   const noun = booking ? "service" : cake ? "cake" : "item";
   const request = booking ? "appointment" : "order";
+  const cakeDelivery = cake && c.policy === presets.cakes.policy;
   let s = {};
   const say = (text, buttons = home, items) => ({ text, buttons, items });
   const list = (text, items = c.items) =>
@@ -111,7 +112,10 @@ export function createChat(c) {
     if (cake) lines.push(s.size[0] + "″ · serves up to " + s.size[1]);
     lines.push((booking ? "Requested time" : s.method) + ": " + s.date + (s.time ? " at " + s.time : ""));
     if (s.note) lines.push((cake ? "Design" : "Notes") + ": " + s.note);
-    lines.push("Estimated total: " + money(price()), "", "Does that look right?");
+    lines.push("Estimated total: " + money(price()));
+    if (cakeDelivery && s.method === "Delivery")
+      lines.push("Any delivery fee is extra and will be confirmed.");
+    lines.push("", "Does that look right?");
     return say(lines.join("\n"), ["Looks good", "Edit details", "Cancel"]);
   }
   function proceed(prefix = "") {
@@ -144,10 +148,12 @@ export function createChat(c) {
       else if (/delivery only/i.test(c.policy)) s.method = "Delivery";
       else {
         s.step = "method";
-        return prompt("Would you prefer pickup or delivery? The team confirms any fees.", [
-          "Pickup",
-          "Delivery",
-        ]);
+        return prompt(
+          cakeDelivery
+            ? "Would you prefer pickup or delivery? Delivery takes about two days."
+            : "Would you prefer pickup or delivery? The team confirms any fees.",
+          ["Pickup", "Delivery"],
+        );
       }
     }
     if (!s.date) {
@@ -194,7 +200,10 @@ export function createChat(c) {
     );
     const item = matchItem(text, c.items),
       date = dateMatch(text);
-    if (/^(?:hi+|hey+|hello+|good (?:morning|afternoon|evening))(?: there)?$/i.test(t) || /^👋[🏻-🏿]?$/u.test(text))
+    if (
+      /^(?:hi+|hey+|hello+|good (?:morning|afternoon|evening))(?: there)?$/i.test(t) ||
+      /^👋[🏻-🏿]?$/u.test(text)
+    )
       return say("Hi! How can I help you?", []);
     if (/^((start|try) (over|again)|reset|restart|new order|clear)$/.test(t)) {
       s = {};
@@ -228,7 +237,7 @@ export function createChat(c) {
         cake ? "Change size" : booking ? "Change time" : "Change quantity",
         "Change date",
         "Change notes",
-        ...(!cake && !booking ? ["Change method"] : []),
+        ...(!booking && (!cake || cakeDelivery) ? ["Change method"] : []),
       ]);
     }
     if (s.step === "review" && /^change (cake|item|service|size|time|quantity|date|notes|method)$/.test(t)) {
@@ -295,15 +304,33 @@ export function createChat(c) {
       /\b(hours|opening|open|close|located|location|shipping|how soon|how long|when can i|lead time|notice|address|where|do you deliver|delivery info|pickup info|offer delivery|delivery fee|is delivery|is pickup|can you deliver|how (much|fast) is delivery)\b/.test(
         t,
       );
+    if (
+      cakeDelivery &&
+      /\b(delivery|deliver|delivered|shipping)\b/.test(t) &&
+      (policy || text.includes("?") || (!s.item && !item))
+    ) {
+      return say(
+        "Delivery takes about two days from ordering. The team confirms timing and any delivery fee.",
+        [],
+      );
+    }
     if (policy || (!s.item && /^(delivery|pickup|pick up)$/.test(t)))
       return say(c.policy, s.step ? ["Continue", menu] : home);
-    if (cake && c.policy === presets.cakes.policy && /^(today|tomorrow)$/i.test(date)) {
+    const method =
+      cakeDelivery && /\b(delivery|deliver|delivered|pickup|pick up)\b/.test(t)
+        ? /deliver/.test(t)
+          ? "Delivery"
+          : "Pickup"
+        : "";
+    if (method && !text.includes("?") && s.step !== "note") s.method = method;
+    if (cakeDelivery && /^(today|tomorrow)\b/i.test(date)) {
       if (item) s.item = item;
-      return say("Our sample menu needs two days’ notice. Would a later pickup work?", [
-        "Next Friday",
-        "Next Saturday",
-        "Talk to team",
-      ]);
+      return say(
+        s.method === "Delivery"
+          ? "Delivery takes about two days. Would a later date work?"
+          : "We need two days’ notice. Would a later date work?",
+        ["Next Friday", "Next Saturday", "Talk to team"],
+      );
     }
     if (booking && c.policy === presets.booking.policy && /sunday|monday/i.test(date)) {
       if (item) s.item = item;
@@ -325,7 +352,7 @@ export function createChat(c) {
       s.time = text.slice(0, 45);
       return proceed();
     }
-    if (!booking && s.step === "method" && /\b(pickup|pick up|delivery|deliver)\b/.test(t)) {
+    if (!booking && !cakeDelivery && s.step === "method" && /\b(pickup|pick up|delivery|deliver)\b/.test(t)) {
       s.method = /deliver/.test(t) ? "Delivery" : "Pickup";
       return proceed();
     }
@@ -386,7 +413,15 @@ export function createChat(c) {
         menu,
       ]);
     }
-    if (item || size || date || t === "decide later" || t === "continue" || (s.step === "qty" && s.qty)) {
+    if (
+      item ||
+      size ||
+      date ||
+      (method && s.step === "method") ||
+      t === "decide later" ||
+      t === "continue" ||
+      (s.step === "qty" && s.qty)
+    ) {
       return proceed(
         size && !s.item ? "I’d suggest a " + size[0] + "-inch cake for up to " + size[1] + " people. " : "",
       );
