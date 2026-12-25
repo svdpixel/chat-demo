@@ -1,6 +1,7 @@
 import { presets, readConfig, linkFor, validItems } from "./catalog.js";
 import { createChat } from "./chat.js";
 import { directMessage } from "./dm.js";
+import { requestReply } from "./session.js";
 const $ = (s) => document.querySelector(s);
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -19,7 +20,9 @@ const stream = $("#stream"),
   quick = $("#quick"),
   input = $("#composer input"),
   editor = $("#editor");
-let config, chat, pending, feedback;
+let config, guidedChat, pending, feedback;
+const turns = [];
+const unavailable = $("#unavailable");
 function toast(message) {
   clearTimeout(feedback);
   $("#toast").textContent = message;
@@ -29,12 +32,11 @@ function toast(message) {
 const log = $("#messages");
 const starters = $("#starters");
 const emojis = $("#emojiList");
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
 function setEmojis(open) {
   emojis.hidden = !open;
   $("#emoji").setAttribute("aria-expanded", String(open));
 }
-const syncInput = () => ($(".send").disabled = !input.value.trim());
+const syncInput = () => ($(".send").disabled = !!pending || !input.value.trim());
 input.addEventListener("input", syncInput);
 for (const emoji of ["😊", "😍", "❤️", "🙌", "👍", "🎉", "🎂", "✨"]) {
   emojis.append(
@@ -90,7 +92,7 @@ function renderReply(result) {
   }
   quick.scrollLeft = 0;
   markOverflow();
-  return row;
+  return { row, transcript: bubbles.join("\n") };
 }
 function markOverflow() {
   quick.classList.toggle("canScrollStart", quick.scrollLeft > 1);
@@ -122,8 +124,7 @@ function outgoing(text) {
 
 function send(text, item) {
   text = text.trim();
-  if (!text || !config) return;
-  if (pending) pending.finish();
+  if (!text || !config || pending) return;
   input.value = "";
   syncInput();
   setEmojis(false);
@@ -131,26 +132,62 @@ function send(text, item) {
   starters.replaceChildren();
   quick.replaceChildren();
   outgoing(text);
-  const result = chat.answer(item ?? text, item !== undefined);
-  const dots = incoming();
-  stream.scrollTop = stream.scrollHeight;
-  const finish = () => {
-    clearTimeout(pending.timer);
-    pending = null;
-    dots.remove();
-    const row = renderReply(result);
-    stream.scrollTop = Math.min(stream.scrollHeight - stream.clientHeight, row.offsetTop - 12);
-  };
-  pending = { finish, timer: setTimeout(finish, motion.matches ? 0 : 490) };
+  respond(item ?? text, item !== undefined);
 }
 
-function start() {
-  if (pending) clearTimeout(pending.timer);
+async function respond(message, selection) {
+  unavailable.hidden = true;
+  $("#retry").onclick = null;
+  const controller = new AbortController();
+  pending = controller;
+  syncInput();
+  const dots = incoming();
+  stream.scrollTop = stream.scrollHeight;
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const result = guidedChat
+      ? guidedChat.answer(message, selection)
+      : await requestReply(config, turns, message, controller.signal);
+    if (pending !== controller) return;
+    dots.remove();
+    const { row, transcript } = renderReply(result);
+    if (!guidedChat) {
+      turns.push({ customer: message, shop: transcript.slice(0, 1600) });
+      if (turns.length > 10) turns.shift();
+    }
+    stream.scrollTop = Math.min(stream.scrollHeight - stream.clientHeight, row.offsetTop - 12);
+  } catch (error) {
+    if (pending !== controller) return;
+    $("#unavailable p").textContent = error.limited
+      ? "AI demo limit reached. Try again later."
+      : error.incomplete
+        ? "Claude’s reply was cut short. Please retry."
+        : "Claude couldn’t reply. Please try again.";
+    $("#retry").onclick = () => respond(message, selection);
+    unavailable.hidden = false;
+    stream.scrollTop = stream.scrollHeight;
+  } finally {
+    clearTimeout(timeout);
+    dots.remove();
+    if (pending === controller) {
+      pending = null;
+      syncInput();
+    }
+  }
+}
+
+function start(mode = "ai") {
+  pending?.abort();
   pending = null;
+  turns.length = 0;
+  unavailable.hidden = true;
+  $("#retry").onclick = null;
   input.value = "";
   syncInput();
   setEmojis(false);
-  chat = createChat(config);
+  guidedChat = mode === "guided" ? createChat(config) : null;
+  const label = guidedChat ? "Guided demo · AI off" : "Claude AI · Sample prices";
+  $(".note").textContent = label + (config.kind === "booking" ? " · No real bookings" : " · No real orders");
   log.replaceChildren();
   quick.replaceChildren();
   starters.replaceChildren();
@@ -188,8 +225,6 @@ function apply(c) {
   $("#profileMeta").textContent = handle ? handle + " · Instagram" : "Business chat";
   $("#detailsType").textContent = c.title + (handle ? " · @" + handle : "");
   $("#detailsPolicy").textContent = c.policy;
-  $(".note").textContent =
-    kind === "booking" ? "Sample prices · No real bookings" : "Sample prices · No real orders";
   document.title = name + " · Instagram DM demo by SVD Pixel";
   start();
 }
@@ -223,6 +258,7 @@ $("#composer").onsubmit = (e) => {
   send(input.value);
 };
 $("#reset").onclick = () => start();
+$("#guided").onclick = () => start("guided");
 window.addEventListener("hashchange", () => location.reload());
 const rows = $("#inventory"),
   add = $("#add");
@@ -316,7 +352,11 @@ $("#share").onclick = async () => {
   const url = linkFor(location.href, config);
   try {
     await navigator.clipboard.writeText(url);
-    toast("Client link copied. Editor controls are hidden.");
+    toast(
+      location.hostname === "127.0.0.1"
+        ? "Local link copied. Works on this computer only."
+        : "Client link copied. Editor controls are hidden.",
+    );
   } catch {
     $("#shareValue").value = url;
     $("#shareBox").showModal();

@@ -11,7 +11,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"
+      content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' https://svdinstagrachatbot-production.up.railway.app"
     />
     <title>Instagram DM demo · SVD Pixel</title>
     <link rel="icon" href="data:," />
@@ -107,6 +107,11 @@
           <div id="starters" hidden></div>
         </div>
         <div id="quick" role="group" aria-label="Quick replies"></div>
+        <div id="unavailable" role="status" hidden>
+          <p></p>
+          <button id="retry" type="button">Retry</button>
+          <button id="guided" type="button">Start guided demo</button>
+        </div>
         <div class="write">
           <div id="emojiList" role="group" aria-label="Choose an emoji" hidden></div>
           <form id="composer" autocomplete="off">
@@ -149,8 +154,8 @@
         <p id="detailsType"></p>
         <p id="detailsPolicy"></p>
         <p class="help">
-          This is a simulated conversation by SVD Pixel. Messages stay in this tab. Nothing is sent to
-          Instagram or the business.
+          This is an SVD Pixel demo. Messages and sample business details go to Anthropic’s Claude for AI
+          replies. Use fictional details. Nothing is sent to Instagram or the business.
         </p>
       </div>
     </dialog>
@@ -191,16 +196,11 @@
             ></textarea>
           </label>
           <label
-            >First reply before the price list<textarea
-              rows="3"
-              maxlength="200"
-              id="welcome"
-              required
-            ></textarea>
+            >Greeting for menu requests<textarea rows="3" maxlength="200" id="welcome" required></textarea>
           </label>
           <p class="help">
             Switching business types loads new samples. The demo link includes these settings, so only use
-            public information. Chat messages stay in this tab.
+            public information. Claude receives these details and recent messages when you chat.
           </p>
         </div>
         <footer>

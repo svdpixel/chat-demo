@@ -3,6 +3,45 @@ import assert from "node:assert/strict";
 import { readConfig, linkFor, presets } from "../catalog.js";
 import { createChat, money } from "../chat.js";
 import { directMessage } from "../dm.js";
+import { buildRequest, requestReply } from "../session.js";
+test("only recent chat and public shop details are included in a request", () => {
+  const config = readConfig("#cakes?name=The+Day+57");
+  const turns = Array.from({ length: 12 }, (_, i) => ({ customer: String(i), shop: "Reply" }));
+  const body = buildRequest(config, turns, "What about mango?");
+  assert.equal(body.history.length, 10);
+  assert.equal(body.history[0].customer, "2");
+  assert.equal(body.business.name, "The Day 57");
+  assert.deepEqual(body.business.items, config.items);
+  assert.equal(body.business.starters, undefined);
+  const large = turns.map((t) => ({ ...t, shop: "🍰".repeat(700) }));
+  const shortened = buildRequest(config, large, "More");
+  assert.ok(Buffer.byteLength(JSON.stringify(shortened)) <= 11500);
+  assert.equal(shortened.history.at(-1).customer, "11");
+  assert.equal(large.length, 12);
+});
+test("Claude menu uses the actual configured products without duplicating the choices", async (t) => {
+  const config = readConfig("#shop");
+  const controller = new AbortController();
+  const spy = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      text: "A selection for you.",
+      showMenu: true,
+      buttons: ["Duplicate"],
+    }),
+  );
+  const reply = await requestReply(config, [], "Menu", controller.signal);
+  const [url, options] = spy.mock.calls[0].arguments;
+  assert.equal(new URL(url).protocol, "https:");
+  assert.equal(options.credentials, "omit");
+  assert.equal(options.signal, controller.signal);
+  assert.equal(JSON.parse(options.body).message, "Menu");
+  assert.equal(directMessage(reply).replies.length, config.items.length);
+  assert.equal(reply.items, config.items);
+});
+test("limits are reported without creating a fake AI answer", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 429 }));
+  await assert.rejects(requestReply(readConfig("#booking"), [], "Hi"), { limited: true });
+});
 test("prices keep cents and handle thousands", () => {
   assert.equal(money(2 * 11.25), "$22.50");
   assert.equal(money(1250), "$1,250");

@@ -608,6 +608,17 @@ main {
 #emojiList button:hover {
   background: #f0f0f0;
 }
+#unavailable {
+  text-align: center;
+  padding: 0 10px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#unavailable button {
+  padding: 10px;
+  color: #344eda;
+  font-weight: 600;
+}
 .note {
   font-size: 12px;
   line-height: 1.3;
