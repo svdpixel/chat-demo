@@ -1,4 +1,4 @@
-import { presets } from "./catalog.js";
+import { presets, cakeDeliveryFee, deliveryInfo } from "./catalog.js";
 export const money = (amount) => {
   const value = Number(amount.toFixed(2));
   return (
@@ -112,9 +112,9 @@ export function createChat(c) {
     if (cake) lines.push(s.size[0] + "″ · serves up to " + s.size[1]);
     lines.push((booking ? "Requested time" : s.method) + ": " + s.date + (s.time ? " at " + s.time : ""));
     if (s.note) lines.push((cake ? "Design" : "Notes") + ": " + s.note);
-    lines.push("Estimated total: " + money(price()));
-    if (cakeDelivery && s.method === "Delivery")
-      lines.push("Any delivery fee is extra and will be confirmed.");
+    const fee = cakeDelivery && s.method === "Delivery" ? cakeDeliveryFee : 0;
+    if (fee) lines.push("Cake: " + money(price()), "Delivery fee: " + money(fee));
+    lines.push("Estimated total: " + money(price() + fee));
     lines.push("", "Does that look right?");
     return say(lines.join("\n"), ["Looks good", "Edit details", "Cancel"]);
   }
@@ -150,7 +150,7 @@ export function createChat(c) {
         s.step = "method";
         return prompt(
           cakeDelivery
-            ? "Would you prefer pickup or delivery? Delivery takes about two days."
+            ? "Would you prefer free pickup or delivery? " + deliveryInfo
             : "Would you prefer pickup or delivery? The team confirms any fees.",
           ["Pickup", "Delivery"],
         );
@@ -309,10 +309,7 @@ export function createChat(c) {
       /\b(delivery|deliver|delivered|shipping)\b/.test(t) &&
       (policy || text.includes("?") || (!s.item && !item))
     ) {
-      return say(
-        "Delivery takes about two days from ordering. The team confirms timing and any delivery fee.",
-        [],
-      );
+      return say(deliveryInfo + " Pickup is free.", []);
     }
     if (policy || (!s.item && /^(delivery|pickup|pick up)$/.test(t)))
       return say(c.policy, s.step ? ["Continue", menu] : home);
@@ -408,6 +405,8 @@ export function createChat(c) {
       );
     }
     if (/\b(price|prices|cost|costs|how much|pricing|total|charge)\b/.test(t) && s.item) {
+      if (cakeDelivery && s.method === "Delivery")
+        return say(cost() + " With delivery, the total is " + money(price() + cakeDeliveryFee) + ".", ["Continue", menu]);
       return say(cost() + (cake && !s.size ? " That’s for 6 inches.\n" + sizeText() : ""), [
         "Continue",
         menu,

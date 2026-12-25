@@ -1,3 +1,5 @@
+export const cakeDeliveryFee = 5;
+export const deliveryInfo = "Delivery costs $" + cakeDeliveryFee + " per order and takes about two days from ordering.";
 export const presets = {
   cakes: {
     title: "Cake shop",
@@ -9,7 +11,7 @@ export const presets = {
       ["Mango Cream", 50],
     ],
     policy:
-      "Delivery takes about two days from ordering. The team confirms timing and any delivery fee. Pickup is available daily from 10 am to 6 pm with two days’ notice.",
+      deliveryInfo + " Free pickup is available daily from 10 am to 6 pm with two days’ notice.",
     welcome: "Hi! Here are our 6-inch cakes. Each one serves up to 8 people.",
     starters: [
       "Hi! Can I see your cake menu?",

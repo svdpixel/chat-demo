@@ -67,16 +67,19 @@ test("typed cake inquiry handles several details and separate size choices", () 
   );
   assert.match(chat.answer("I want a cake for 33 people").text, /1–20/);
 });
-test("cake delivery takes about two days and fees are left open", () => {
+test("cake delivery takes about two days and adds $5 once, pickup is free", () => {
   const chat = newChat("cakes");
-  assert.match(chat.answer("Do you deliver?").text, /about two days/);
+  assert.match(chat.answer("Do you deliver?").text, /\$5 per order.*about two days/);
   assert.deepEqual(run(chat, "Mango Cream", "Up to 8").buttons, ["Pickup", "Delivery"]);
   assert.match(chat.answer("Delivery").text, /date.*delivery/);
   assert.match(chat.answer("Tomorrow").text, /about two days/);
   const summary = run(chat, "Next Friday", "No writing");
   assert.match(summary.text, /Delivery: Next Friday/);
-  assert.match(summary.text, /delivery fee/);
-  assert.match(run(chat, "Edit details", "Change method", "Pickup").text, /Pickup: Next Friday/);
+  assert.match(summary.text, /Delivery fee: \$5\nEstimated total: \$55/);
+  const pickup = run(chat, "Edit details", "Change method", "Pickup");
+  assert.match(pickup.text, /Pickup: Next Friday/);
+  assert.match(pickup.text, /Estimated total: \$50/);
+  assert.doesNotMatch(pickup.text, /Delivery fee/);
 });
 test("pickup notice, allergy fallback and staff handoff", () => {
   const chat = newChat("cakes");
